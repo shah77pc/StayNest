@@ -1,5 +1,7 @@
 # StayNest
 
+[![Python tests](https://github.com/shah77pc/StayNest/actions/workflows/python-tests.yml/badge.svg)](https://github.com/shah77pc/StayNest/actions/workflows/python-tests.yml)
+
 StayNest is a local vacation-rental marketplace demo built with the Python standard library, SQLite, and a vanilla JavaScript single-page interface. Guests can search listings, reserve dates, manage trips, save favorites, and review completed stays. Hosts can create and maintain listings and inspect bookings. It runs as a local demo with seeded listings and accounts.
 
 ## Demo interface
