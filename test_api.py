@@ -259,6 +259,19 @@ class StayNestApiTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("error", data)
 
+    def test_builtin_destination_illustration(self):
+        art = "/static/destinations/lisbon.svg"
+        listing = self.make_listing(image_url=art)
+        self.assertEqual(listing["image_url"], art)
+        status, response, body = raw_get(self.port, art)
+        self.assertEqual(status, 200)
+        self.assertIn(b"<svg", body)
+        status, data = self.host.request(
+            "PATCH", f"/api/listings/{listing['id']}",
+            {"image_url": "/static/destinations/other.svg"},
+        )
+        self.assertEqual(status, 400, data)
+
     def test_delete_listing(self):
         listing = self.make_listing()
         status, data = self.guest.request("DELETE", f"/api/listings/{listing['id']}")

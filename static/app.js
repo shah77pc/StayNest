@@ -148,7 +148,8 @@
 
   function imageHtml(url, title, sizeClass, alt) {
     const letter = firstLetter(title);
-    if (typeof url !== "string" || !url.startsWith("https://")) {
+    const localArt = typeof url === "string" && /^\/static\/destinations\/[a-z-]+\.svg$/.test(url);
+    if (typeof url !== "string" || (!url.startsWith("https://") && !localArt)) {
       return '<div class="' + sizeClass + ' img-placeholder" aria-hidden="true">' + esc(letter) + "</div>";
     }
     return (
@@ -333,13 +334,12 @@
       '<a class="card-link" href="' + esc(href) + '">' +
       imageHtml(l.image_url, l.title, "card-img", "") +
       '<div class="card-body">' +
+      '<p class="card-sub">' + esc(l.city) + ", " + esc(l.country) + "</p>" +
       '<div class="card-head">' +
       "<" + tag + ' class="card-title">' + esc(l.title) + "</" + tag + ">" +
-      ratingHtml(l, false) +
       "</div>" +
-      '<p class="card-sub">' + esc(l.city) + ", " + esc(l.country) + "</p>" +
-      '<p class="card-meta">Up to ' + esc(plural(l.max_guests, "guest")) + " · " + esc(plural(l.bedrooms, "bedroom")) + "</p>" +
-      '<p class="price"><strong>' + esc(money(l.price_per_night)) + "</strong> / night</p>" +
+      '<p class="card-meta">Up to ' + esc(plural(l.max_guests, "guest")) + " &middot; " + esc(plural(l.bedrooms, "bedroom")) + "</p>" +
+      '<div class="card-bottom"><p class="price"><strong>' + esc(money(l.price_per_night)) + "</strong> / night</p>" + ratingHtml(l, false) + "</div>" +
       "</div>" +
       "</a>" +
       favButtonHtml(l, "card-fav") +
@@ -569,8 +569,16 @@
     }).join("");
 
     app.innerHTML =
-      '<h1 class="page-title">Find your next stay</h1>' +
+      '<section class="explore-hero" aria-labelledby="explore-title">' +
+      '<div class="hero-text">' +
+      '<p class="hero-kicker">STAYNEST / EXPLORE</p>' +
+      '<h1 class="hero-title" id="explore-title">A place for every kind of getaway.</h1>' +
+      '<p class="hero-lede">Discover stays that fit the way you travel, from a long weekend to a longer escape.</p>' +
+      '</div>' +
+      '<div class="hero-art" aria-hidden="true"><span class="hero-orbit hero-orbit-one"></span><span class="hero-orbit hero-orbit-two"></span><span class="hero-orbit hero-orbit-three"></span><span class="hero-art-word">GO</span></div>' +
+      '</section>' +
       '<form class="search-bar form" id="search-form" role="search" aria-label="Search stays" novalidate>' +
+      '<div class="search-intro"><span>Plan your stay</span><p>Start with a place, then make the trip your own.</p></div>' +
       '<div class="form-row">' +
       '<label class="field field-grow"><span class="field-label">Where</span>' +
       '<input type="text" name="city" maxlength="80" placeholder="City or country" value="' + esc(city) + '"></label>' +
@@ -597,7 +605,7 @@
       "</form>" +
       '<section class="section" aria-labelledby="results-title">' +
       '<div class="section-head">' +
-      '<h2 class="section-title" id="results-title">' + (filtered ? "Search results" : "All stays") + "</h2>" +
+      '<div class="results-heading"><p class="results-kicker">PLACES TO STAY</p><h2 class="section-title" id="results-title">' + (filtered ? "Search results" : "Explore the stays") + "</h2></div>" +
       '<p class="result-count" id="result-count" aria-live="polite"></p>' +
       "</div>" +
       '<div id="results" aria-busy="true">' + skeletonGrid(6, "Loading stays…") + "</div>" +
@@ -1285,7 +1293,7 @@
       '<label class="field"><span class="field-label">Max guests</span><input type="number" name="max_guests" min="1" max="16" step="1" inputmode="numeric" required value="' + val("max_guests") + '"></label>' +
       '<label class="field"><span class="field-label">Bedrooms</span><input type="number" name="bedrooms" min="0" max="20" step="1" inputmode="numeric" required value="' + val("bedrooms") + '"></label>' +
       "</div>" +
-      '<label class="field"><span class="field-label">Image URL (optional, https://)</span><input type="url" name="image_url" maxlength="500" placeholder="https://" value="' + val("image_url") + '"></label>'
+      '<label class="field"><span class="field-label">Image URL (optional)</span><input type="text" name="image_url" maxlength="500" placeholder="https:// or built-in illustration" value="' + val("image_url") + '"></label>'
     );
   }
 
@@ -1308,8 +1316,9 @@
         }
         values[rule.key] = Number(raw);
       } else {
-        if (raw && (!raw.startsWith("https://") || raw.length <= 8 || raw.length > rule.max || /[\s"'<>\\`]/.test(raw))) {
-          return { error: "Image URL must be an https:// address of at most 500 characters.", field: el };
+        const localArt = /^\/static\/destinations\/(lisbon|kyoto|cape-town|mexico-city|reykjavik|vancouver|marrakesh|hobart)\.svg$/.test(raw);
+        if (raw && !localArt && (!raw.startsWith("https://") || raw.length <= 8 || raw.length > rule.max || /[\s"'<>\\`]/.test(raw))) {
+          return { error: "Use an https:// image URL or a built-in destination illustration.", field: el };
         }
         values[rule.key] = raw;
       }

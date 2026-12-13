@@ -240,16 +240,23 @@ def _parse_date(value, name: str) -> date:
     return d
 
 
+LOCAL_ILLUSTRATIONS = frozenset(
+    "/static/destinations/" + name + ".svg"
+    for name in ("lisbon", "kyoto", "cape-town", "mexico-city", "reykjavik",
+                 "vancouver", "marrakesh", "hobart")
+)
+
+
 def _parse_image_url(value) -> str:
     if value is None:
         return ""
     if not isinstance(value, str):
         raise ApiError(400, "image_url must be a string")
     s = value.strip()
-    if s == "":
-        return ""
+    if s == "" or s in LOCAL_ILLUSTRATIONS:
+        return s
     if len(s) > 500 or not s.startswith("https://") or len(s) <= len("https://"):
-        raise ApiError(400, "image_url must be an https:// URL of at most 500 characters")
+        raise ApiError(400, "image_url must be an https:// URL or built-in destination illustration")
     for ch in s:
         if ord(ch) < 33 or ord(ch) == 127 or ch in "\"'<>\\`":
             raise ApiError(400, "image_url contains invalid characters")

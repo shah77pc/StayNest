@@ -198,7 +198,10 @@ def seed(conn: sqlite3.Connection) -> None:
                     price,
                     max_guests,
                     bedrooms,
-                    f"https://picsum.photos/seed/staynest{n}/800/600",
+                    "/static/destinations/" + (
+                        "lisbon", "kyoto", "cape-town", "mexico-city",
+                        "reykjavik", "vancouver", "marrakesh", "hobart",
+                    )[n - 1] + ".svg",
                 ),
             )
             listing_ids[n] = cur.lastrowid
