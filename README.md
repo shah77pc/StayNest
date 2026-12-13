@@ -1,7 +1,12 @@
-﻿# StayNest
+# StayNest
 
 StayNest is a local vacation-rental marketplace demo built with the Python standard library, SQLite, and a vanilla JavaScript single-page interface. Guests can search listings, reserve dates, manage trips, save favorites, and review completed stays. Hosts can create and maintain listings and inspect bookings. It is a local demo; this repository does not claim a hosted production service.
 
+## Demo interface
+
+![StayNest Explore page showing eight synthetic listings](docs/staynest-home.png)
+
+Captured from the local seeded demo at `127.0.0.1` with a clean headless browser profile. The listing and account data are synthetic.
 ## Architecture and source map
 
 | Path | Responsibility |
@@ -14,6 +19,15 @@ StayNest is a local vacation-rental marketplace demo built with the Python stand
 | `test_api.py` | End-to-end HTTP tests against a temporary database and an ephemeral server port |
 | `docs/USAGE.md` | Additional local usage and behavior notes |
 
+```mermaid
+flowchart LR
+    B[Browser single-page app] -->|JSON over local HTTP| S[server.py routing and static files]
+    S --> A[api.py validation and marketplace handlers]
+    A --> H[auth.py sessions and login limits]
+    A --> D[(SQLite database)]
+    H --> D
+    S -->|HTML, CSS, JavaScript| B
+```
 Each request gets its own SQLite connection. Connections use autocommit, a five-second busy timeout, foreign keys, and row objects. Database initialization enables WAL mode, creates missing tables and indexes, and seeds demo data only if the users table is empty. The seed includes synthetic accounts, eight listings, past bookings, and reviews. The repository excludes a live database, uploaded photos, caches, and user data.
 
 ## API conventions
