@@ -1,6 +1,6 @@
 # StayNest
 
-StayNest is a local vacation-rental marketplace demo built with the Python standard library, SQLite, and a vanilla JavaScript single-page interface. Guests can search listings, reserve dates, manage trips, save favorites, and review completed stays. Hosts can create and maintain listings and inspect bookings. It is a local demo; this repository does not claim a hosted production service.
+StayNest is a local vacation-rental marketplace demo built with the Python standard library, SQLite, and a vanilla JavaScript single-page interface. Guests can search listings, reserve dates, manage trips, save favorites, and review completed stays. Hosts can create and maintain listings and inspect bookings. It runs as a local demo with seeded listings and accounts.
 
 ## Demo interface
 
@@ -15,7 +15,7 @@ Captured from the local seeded demo at `127.0.0.1` with a clean headless browser
 | `api.py` | Validation, listing/search, booking, favorite, review, host, and account handlers |
 | `auth.py` | PBKDF2 password hashing, random sessions, cookie token lookup, login rate limiting |
 | `db.py` | SQLite schema, connection setup, migrations through `CREATE TABLE IF NOT EXISTS`, and synthetic seed data |
-| `static/` | Single-page HTML/CSS/JavaScript interface using hash routing; no frontend build step or CDN |
+| `static/` | Single-page HTML/CSS/JavaScript interface using hash routing and direct static serving |
 | `test_api.py` | End-to-end HTTP tests against a temporary database and an ephemeral server port |
 | `docs/USAGE.md` | Additional local usage and behavior notes |
 
@@ -28,13 +28,13 @@ flowchart LR
     H --> D
     S -->|HTML, CSS, JavaScript| B
 ```
-Each request gets its own SQLite connection. Connections use autocommit, a five-second busy timeout, foreign keys, and row objects. Database initialization enables WAL mode, creates missing tables and indexes, and seeds demo data only if the users table is empty. The seed includes synthetic accounts, eight listings, past bookings, and reviews. The repository excludes a live database, uploaded photos, caches, and user data.
+Each request gets its own SQLite connection. Connections use autocommit, a five-second busy timeout, foreign keys, and row objects. Database initialization enables WAL mode, creates missing tables and indexes, and seeds demo data only if the users table is empty. The seed includes synthetic accounts, eight listings, past bookings, and reviews. The committed source includes synthetic seed data and application code.
 
 ## API conventions
 
 All endpoints are under `/api`. Responses are JSON; a successful response is an object with the key shown below. Errors use `{"error":"message"}`. `POST`, `PATCH`, and `DELETE` require a `Content-Type` beginning with `application/json`, including actions with an empty body. A request body must be a JSON object; the server limits it to 1,000,000 bytes. An unmatched route returns 404, and a known path with the wrong method returns 405.
 
-Authentication uses an `HttpOnly; SameSite=Lax` cookie named `staynest_session`, scoped to `/` for 14 days. Signup and login set it; logout clears it. Read-only listing endpoints work without a session. The server binds to `127.0.0.1` by default; its local HTTP cookie does not have a `Secure` attribute.
+Authentication uses an `HttpOnly; SameSite=Lax` cookie named `staynest_session`, scoped to `/` for 14 days. Signup and login set it; logout clears it. Read-only listing endpoints work without a session. The server binds to `127.0.0.1` by default and serves the demo over local HTTP.
 
 ### Account routes
 
@@ -51,14 +51,14 @@ Passwords use PBKDF2-HMAC-SHA256 with 200,000 iterations and a random 16-byte sa
 
 | Method and path | Input | Response | Notes |
 | --- | --- | --- | --- |
-| `GET /api/listings` | Optional query filters | 200 `{listings:[...]}` | Public search; no pagination |
+| `GET /api/listings` | Optional query filters | 200 `{listings:[...]}` | Public listing search |
 | `GET /api/listings/{id}` | Numeric ID | 200 `{listing,booked_ranges,reviews}` | Public detail; at most 50 newest reviews |
 | `POST /api/listings` | Listing fields below | 201 `{listing}` | Requires a session; account becomes the host |
 | `PATCH /api/listings/{id}` | Any editable listing fields | 200 `{listing}` | Host only; at least one recognized field required |
 | `DELETE /api/listings/{id}` | Empty object | 200 `{ok:true}` | Host only; related bookings/reviews/favorites cascade in SQLite |
 | `GET /api/me/listings` | None | 200 `{listings:[...]}` | Host's listings, each with a `bookings` array |
 
-`GET /api/listings` accepts `city` (case-insensitive substring of city or country), `guests`, `check_in` plus `check_out`, `min_price`, `max_price`, and `sort`. `sort` is one of `recommended`, `price_asc`, `price_desc`, `rating`, or `newest`; the default is `recommended`. A date filter excludes confirmed bookings with overlapping half-open ranges. Both dates must be supplied together, with checkout after check-in. Prices are nightly integer amounts; the code does not model a currency or payment processor.
+`GET /api/listings` accepts `city` (case-insensitive substring of city or country), `guests`, `check_in` plus `check_out`, `min_price`, `max_price`, and `sort`. `sort` is one of `recommended`, `price_asc`, `price_desc`, `rating`, or `newest`; the default is `recommended`. A date filter excludes confirmed bookings with overlapping half-open ranges. Both dates must be supplied together, with checkout after check-in. Prices are stored as nightly integer amounts.
 
 Create requires `title` (3–100 characters), `description` (10–2,000), `city` and `country` (1–80 each), `price_per_night` (1–100,000), `max_guests` (1–16), and `bedrooms` (0–20). `image_url` is optional; when present it must be an HTTPS URL of at most 500 characters with restricted characters. PATCH uses the same validators for provided fields. Listing responses include those fields plus IDs, host name, creation time, average rating, review count, and an `is_favorite` flag for the current viewer. Unrated listings have a null average rating.
 
@@ -86,4 +86,4 @@ Review creation also takes a `BEGIN IMMEDIATE` lock, rechecks the confirmed chec
 
 Run `py -3 server.py` and open `http://127.0.0.1:8000`. `STAYNEST_DB` selects the SQLite path (default `staynest.db` beside the source); `STAYNEST_PORT` selects the port (default 8000). Python 3.15 was used for the local verification; no third-party Python package is required.
 
-Run `py -3 test_api.py`. The suite uses its own temporary database and server. All 38 tests passed at publication, covering authentication and rate limits, listing queries and edits, booking and review concurrency, favorites, seed data, static files, path traversal, and security headers. Static responses restrict traversal and send CSP, frame, referrer, and content-type headers. This is a functional local demo, with no payment, email delivery, production hosting, or operational monitoring implementation.
+Run `py -3 test_api.py`. The suite uses its own temporary database and server. All 38 tests passed at publication, covering authentication and rate limits, listing queries and edits, booking and review concurrency, favorites, seed data, static files, path traversal, and security headers. Static responses restrict traversal and send CSP, frame, referrer, and content-type headers. The tests exercise the local HTTP application and its SQLite data flows.
