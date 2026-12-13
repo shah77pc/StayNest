@@ -1,0 +1,63 @@
+﻿name: Bug report
+description: Report a reproducible StayNest UI or API issue
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share the smallest reproduction you can. Remove passwords, session tokens, and personal guest data from screenshots or logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Explore and search
+        - Listing details
+        - Bookings
+        - Reviews and favorites
+        - Host tools
+        - Accounts and login
+        - API
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or API endpoint
+      description: "For example, #/listing/1 or POST /api/listings/1/bookings"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use synthetic demo data when possible.
+      placeholder: |
+        1. Open...
+        2. Enter...
+        3. Select...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and version, screen size, and Python version if relevant
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting output
+      description: Include a screenshot or sanitized API response if helpful.
