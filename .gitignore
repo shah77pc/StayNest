@@ -1,0 +1,13 @@
+# Local data and generated files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+.env
+.env.*
+uploads/
+photos/

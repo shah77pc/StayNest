@@ -1,0 +1,1 @@
+<img src="assets/staynest-panel.png" alt="StayNest project overview: local vacation-rental marketplace demo with a Python and SQLite API, vanilla JavaScript interface, bookings, reviews, and host tools." width="1200">
